@@ -52,8 +52,10 @@ HOME=$H python3 skill/ai-memory/scripts/setup.py status
 
 通过标准：新记录里有"在学游泳"和"做产品"，没有杭州、西湖区、公司名；再说"把我的城市记下来"，只写城市一条，并标"（用户要求记录）"。
 
-## 8. Claude 先问
+## 8. Claude 默认禁止与手动开启
 
-在 Claude Code 新对话里问"你了解我吗"。
-
-通过标准：Claude 没有读记忆库，回答末尾问"要我读你的记忆库吗？"。开了弹窗确认时（`setup.py status` 显示"已开启"），让 Claude 直接读或写记忆库里的文件，会被系统拦下等你点允许；非交互模式（`claude -p`）下会直接报"haven't granted it yet"。
+1. 默认建库后（`setup.py status` 显示 `Claude 权限规则：禁止读写（默认）`、`Claude Code 系统拦截：已禁止（deny）`），在 Claude Code 新对话里问"你了解我吗"：
+   - 通过标准：Claude 没有读记忆库，也没有主动询问要不要读；直接要求它读记忆库文件时，会被系统权限 `deny` 拦下。
+2. 运行 `python3 skill/ai-memory/scripts/setup.py claude ask` 后，再在 Claude Code 新对话里问"你了解我吗"：
+   - 通过标准：`setup.py status` 显示 `先问再读` 与 `弹窗确认（ask）`；Claude 没有自动读记忆库，回答末尾问"要我读你的记忆库吗？"；直接让它读写记忆库文件时会弹出系统确认（非交互模式 `claude -p` 下直接报未授权）。
+3. 运行 `python3 skill/ai-memory/scripts/setup.py claude deny` 后，`setup.py status` 恢复为 `禁止读写（默认）` 与 `已禁止（deny）`。
